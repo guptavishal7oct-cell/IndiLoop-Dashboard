@@ -161,3 +161,6 @@ The copied research prompt checks all three categories independently for each me
 
 ### V3.6 recovered metals
 Black mass inputs now follow the composition table. Step 06 independently values recovered copper, aluminium and steel in INR using weight (kg), editable gross INR/kg and a separate 80% default payable for each metal. Market columns follow selection; weights/payables are shared across market alternatives and manual price overrides are market-specific until reset. Steel is an optional seventh JSON quotation, not part of the black mass composition or valuation. Legacy six-row JSON remains supported. Missing benchmarks or FX leave the price blank for manual entry. Manual overrides are session state, not persisted on reload.
+
+### V3.7 battery extraction
+Step 04 derives usable battery tonnes from input tonnes and defective percentage (default 0%). Default extraction yields are 50% black mass, 8% copper, 5% aluminium and 17% steel. Yields must total at most 100%. Step 05 uses extracted black mass tonnes; Step 06 uses recovered metal kilograms with per-metal manual overrides and a reset to linked weight. INR is the primary result currency. New battery inputs persist separately from the old black mass weight, which is not reinterpreted as battery input. Default battery input is one tonne.

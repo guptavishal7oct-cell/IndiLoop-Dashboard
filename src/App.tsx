@@ -1,3 +1,4 @@
+import { calculateExtraction, DEFAULT_YIELDS, OUTPUTS } from './extraction';
 import { Byproducts } from './Byproducts';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { NavLink, Route, Routes, useNavigate } from 'react-router-dom';
@@ -58,14 +59,14 @@ function Header() {
       <NavLink to="/" end className={({isActive}) => 'nav-link' + (isActive ? ' active' : '')} onClick={() => setOpen(false)}>Home</NavLink>
       <NavLink to="/calculator" className={({isActive}) => 'nav-link' + (isActive ? ' active' : '')} onClick={() => setOpen(false)}>Black Mass Price Calculator</NavLink>
     </nav>
-    <div className="topbar-end"><span className="beta"><span className="pulse-dot"/> V3.6 · RECOVERED METALS</span><button type="button" className="mobile-menu" onClick={() => setOpen(x=>!x)} aria-label="Toggle navigation" aria-expanded={open}>{open ? <X size={22}/> : <Menu size={22}/>}</button></div>
+    <div className="topbar-end"><span className="beta"><span className="pulse-dot"/> V3.7 · BATTERY EXTRACTION</span><button type="button" className="mobile-menu" onClick={() => setOpen(x=>!x)} aria-label="Toggle navigation" aria-expanded={open}>{open ? <X size={22}/> : <Menu size={22}/>}</button></div>
   </div></header>;
 }
 function Footer() { return <footer className="footer"><div className="container footer-inner"><span>© {new Date().getFullYear()} IndiLoop · Market Intelligence</span><span>Illustrative benchmark arithmetic, not a binding black-mass sale quotation.</span></div></footer>; }
 function Home() {
   const navigate = useNavigate();
   return <main className="container home-main"><div className="eyebrow"><span className="eyebrow-line"/> THE FUTURE OF MATERIAL RECOVERY</div>
-    <section className="hero"><div className="hero-copy"><div className="tiny-chip"><span className="chip-dot"/> INDILOOP ANALYTICS · V3.6</div>
+    <section className="hero"><div className="hero-copy"><div className="tiny-chip"><span className="chip-dot"/> INDILOOP ANALYTICS · V3.7</div>
       <h1>Intelligence for a <em>circular</em> future.</h1>
       <p>Understand the value locked inside battery black mass. Compare Shanghai and London commodity benchmarks using prices you manually supply — with transparent, chemistry-aware calculations.</p>
       <div className="hero-actions"><button type="button" className="button primary" onClick={() => navigate('/calculator')}>Open Price Calculator <ArrowUpRight size={18}/></button><span className="button ghost static-pill"><FileJson size={16}/> Manual prices · Free FX API</span></div>
@@ -76,7 +77,7 @@ function Home() {
       <div className="stat-tile"><span className="stat-icon amber"><FileJson size={22}/></span><div><span className="stat-value">100%</span><span className="stat-label">Browser-based, manual import</span></div><ArrowUpRight size={17} className="stat-arrow"/></div>
     </section>
     <div className="section-top"><div><span className="overline">TOOLS / 01</span><h2>Your workspace</h2></div><span className="section-muted">Purpose-built for battery recycling</span></div>
-    <section className="tool-grid"><button type="button" className="tool-card clickable" onClick={() => navigate('/calculator')}><span className="tool-icon"><Calculator size={24}/></span><span className="tool-name">Black Mass Price Calculator</span><span className="tool-desc">Paste SMM and/or LME JSON, input batch weight and metal composition, and view separate per-kg, per-tonne and total estimates.</span><span className="tool-action">Launch calculator <ArrowRight size={17}/></span><span className="corner-chevron"><ArrowUpRight size={24}/></span></button>
+    <section className="tool-grid"><button type="button" className="tool-card clickable" onClick={() => navigate('/calculator')}><span className="tool-icon"><Calculator size={24}/></span><span className="tool-name">Black Mass Price Calculator</span><span className="tool-desc">Paste SMM and/or LME JSON, input battery weight, extraction yields and metal composition, and view separate per-kg, per-tonne and total estimates.</span><span className="tool-action">Launch calculator <ArrowRight size={17}/></span><span className="corner-chevron"><ArrowUpRight size={24}/></span></button>
     <div className="tool-card muted-tool"><span className="tool-icon"><ShieldCheck size={24}/></span><span className="tool-name">Transparent, manual benchmark data</span><span className="tool-desc">No paid pricing APIs or keys. Metal prices are manually imported; USD/INR is sourced from a free daily-reference API.</span><span className="tool-footnote"><CheckCircle2 size={16}/> No prices fabricated by the calculator</span></div></section>
     <div className="information-strip"><Info size={18}/><span><strong>How it works:</strong> Collect quotations you are permitted to use, paste JSON documents for your selected markets in the calculator, then apply them. Your JSON and assay stay in your browser. Only the free Frankfurter exchange-rate API is contacted for USD/INR.</span></div>
   </main>;
@@ -96,9 +97,9 @@ function JsonCard({ market, raw, imported, error, onChange, onApply, onTemplate,
 }
 function Results({label, market, data, tonnes, example, rate}: {label:string; market:Market; data:ValuationSide; tonnes:string; example:boolean; rate:number|null}) {
   return <div className={`market-results ${market}`}><div className="market-results-title"><div><span className="overline">{market.toUpperCase()} BENCHMARK</span><h3>{label}</h3></div><span className="basis-chip">{example ? 'FICTIONAL DEMO' : 'MANUALLY SUPPLIED'}</span></div>
-    <div className="result-grid"><div className="result-card"><div className="result-card-top"><span>PER KG BLACK MASS</span><span className="result-card-icon"><TrendingUp size={20}/></span></div><strong>{money(data.perKgUsd)}</strong><div className="result-inr">{rate === null ? 'INR pending FX rate' : rupees(convertedInr(data.perKgUsd,rate))} <small>INR / kg</small></div><div className="result-card-bottom">USD / kg <ArrowUpRight size={16}/></div></div>
-    <div className="result-card"><div className="result-card-top"><span>PER TONNE BLACK MASS</span><span className="result-card-icon"><BarChart3 size={20}/></span></div><strong>{money(data.perTonneUsd)}</strong><div className="result-inr">{rate === null ? 'INR pending FX rate' : rupees(convertedInr(data.perTonneUsd,rate))} <small>INR / tonne</small></div><div className="result-card-bottom">USD / metric tonne <ArrowUpRight size={16}/></div></div>
-    <div className="result-card featured"><div className="result-card-top"><span>TOTAL BLACK MASS VALUE</span><span className="result-card-icon"><Layers3 size={20}/></span></div><strong>{money(data.totalUsd)}</strong><div className="result-inr">{rate === null ? 'INR pending FX rate' : rupees(convertedInr(data.totalUsd,rate))} <small>INR total</small></div><div className="result-card-bottom">For {number(Number(tonnes)||0)} tonnes <ArrowUpRight size={16}/></div></div></div>
+    <div className="result-grid"><div className="result-card"><div className="result-card-top"><span>PER KG BLACK MASS</span><span className="result-card-icon"><TrendingUp size={20}/></span></div><strong className="result-inr-primary">{rate === null ? 'INR pending FX rate' : rupees(convertedInr(data.perKgUsd,rate))}</strong><div className="result-usd-secondary">{money(data.perKgUsd)} <small>USD / kg</small></div><div className="result-card-bottom">INR / kg <ArrowUpRight size={16}/></div></div>
+    <div className="result-card"><div className="result-card-top"><span>PER TONNE BLACK MASS</span><span className="result-card-icon"><BarChart3 size={20}/></span></div><strong className="result-inr-primary">{rate === null ? 'INR pending FX rate' : rupees(convertedInr(data.perTonneUsd,rate))}</strong><div className="result-usd-secondary">{money(data.perTonneUsd)} <small>USD / tonne</small></div><div className="result-card-bottom">INR / metric tonne <ArrowUpRight size={16}/></div></div>
+    <div className="result-card featured"><div className="result-card-top"><span>TOTAL BLACK MASS VALUE</span><span className="result-card-icon"><Layers3 size={20}/></span></div><strong className="result-inr-primary">{rate === null ? 'INR pending FX rate' : rupees(convertedInr(data.totalUsd,rate))}</strong><div className="result-usd-secondary">{money(data.totalUsd)} <small>USD total</small></div><div className="result-card-bottom">For {number(Number(tonnes)||0)} tonnes <ArrowUpRight size={16}/></div></div></div>
     {!data.hasInput && <p className="result-note">Paste and apply {market.toUpperCase()} JSON to calculate this market's values.</p>}
     {data.hasInput && data.eligibleCount === 0 && data.totalUsd !== null && <p className="result-note">No eligible metals at or above 5%; payable value is zero under this rule.</p>}
     {data.hasInput && data.missing.length > 0 && <p className="result-note warn"><AlertCircle size={16}/>{data.totalUsd !== null
@@ -117,7 +118,12 @@ function CalculatorPage() {
     setCopyStatus('');
     setShowPrompt(false);
   }
-  const [tonnes, setTonnes] = useState(() => getSaved('indiloop.tonnes.v3','1'));
+  const [batteryInput, setBatteryInput] = useState(() => getSaved('indiloop.batteryInput.v37','1'));
+  const [defective, setDefective] = useState(() => getSaved('indiloop.defective.v37','0'));
+  const [yields, setYields] = useState(() => Object.fromEntries(OUTPUTS.map(id=>[id,getSaved(`indiloop.yield.${id}.v37`,DEFAULT_YIELDS[id])])) as typeof DEFAULT_YIELDS);
+  const extraction = calculateExtraction(batteryInput,defective,yields);
+  const tonnes = extraction.weights.blackMass === null ? '' : String(extraction.weights.blackMass);
+  const recoveredWeights = {copper:extraction.weights.copper,aluminium:extraction.weights.aluminium,steel:extraction.weights.steel};
   const [payable, setPayable] = useState(() => getSaved('indiloop.payable.v4','60'));
   const [composition, setComposition] = useState<Composition>(loadAssay);
   const [rawSmm, setRawSmm] = useState(() => getSaved('indiloop.smm.json.v3',''));
@@ -174,13 +180,15 @@ function CalculatorPage() {
   }
   useEffect(() => {
     try {
-      localStorage.setItem('indiloop.tonnes.v3',tonnes);
+      localStorage.setItem('indiloop.batteryInput.v37',batteryInput);
+      localStorage.setItem('indiloop.defective.v37',defective);
+      OUTPUTS.forEach(id=>localStorage.setItem(`indiloop.yield.${id}.v37`,yields[id]));
       localStorage.setItem('indiloop.payable.v4',payable);
       localStorage.setItem('indiloop.assay.v3',JSON.stringify(composition));
       localStorage.setItem('indiloop.smm.json.v3',rawSmm);
       localStorage.setItem('indiloop.lme.json.v3',rawLme);
     } catch { /* local storage may be unavailable: calculator still works */ }
-  },[tonnes,payable,composition,rawSmm,rawLme]);
+  },[batteryInput,defective,yields,payable,composition,rawSmm,rawLme]);
   const valuation = useMemo(() => calculateComparison({tonnes,payablePercent:payable,composition,smm,lme}),[tonnes,payable,composition,smm,lme]);
   function editJSON(market: Market, text: string) {
     if (market === 'smm') {setRawSmm(text);setSmm(null);setErrorSmm('');}
@@ -203,7 +211,7 @@ function CalculatorPage() {
     const smmJson = sampleJSON('smm'); const lmeJson = sampleJSON('lme');
     if (showSmm) { setRawSmm(smmJson); setSmm(parseMarketJSON(smmJson,'smm',new Date(),true)); setErrorSmm(''); }
     if (showLme) { setRawLme(lmeJson); setLme(parseMarketJSON(lmeJson,'lme',new Date(),true)); setErrorLme(''); }
-    setComposition({...SAMPLE_COMPOSITION});setTonnes('1');setPayable('60');
+    setComposition({...SAMPLE_COMPOSITION});setBatteryInput('2');setDefective('0');setYields({...DEFAULT_YIELDS});setPayable('60');
     try {for (const market of markets) localStorage.setItem(`indiloop.${market}.example.v3`,'true');} catch {/* ignore */}
   }
   function clearMarket(market: Market) { editJSON(market, ''); }
@@ -239,11 +247,16 @@ function CalculatorPage() {
         <td className="mono value-cell lme-value">{valuation.valid ? money(row.lmeValue) : '—'}{fxRate !== null && valuation.valid && row.lmeValue !== null && <small className="inr-secondary">{rupees(convertedInr(row.lmeValue,fxRate))}</small>}</td></>}</tr>)}</tbody>
         <tfoot><tr><td>VALUATION TOTAL</td><td>{number(valuation.totalPercent)}%</td><td>{valuation.valid ? number(valuation.totalKg,2)+' kg batch' : 'Check inputs'}</td>{showSmm && <><td>{valuation.smm.totalUsd !== null && valuation.smm.missing.length ? `Partial · ${valuation.smm.missing.length} unpriced` : valuation.smm.missing.length ? 'No priced metals' : 'After payable %'}</td><td className="value-cell">{money(valuation.smm.totalUsd)}{fxRate !== null && valuation.smm.totalUsd !== null && <small className="inr-secondary">{rupees(convertedInr(valuation.smm.totalUsd,fxRate))}</small>}</td></>}{showLme && <><td>{valuation.lme.totalUsd !== null && valuation.lme.missing.length ? `Partial · ${valuation.lme.missing.length} unpriced` : valuation.lme.missing.length ? 'No priced metals' : 'After payable %'}</td><td className="value-cell lme-value">{money(valuation.lme.totalUsd)}{fxRate !== null && valuation.lme.totalUsd !== null && <small className="inr-secondary">{rupees(convertedInr(valuation.lme.totalUsd,fxRate))}</small>}</td></>}</tr></tfoot>
       </table></div><div className="table-bottom"><span><CircleHelp size={16}/> Only Ni, Co, Mn and Li with assay ≥ 5% contribute. Batch USD = metal mass (kg) × benchmark-equivalent factor × USD/tonne ÷ 1,000 × payable fraction. INR = USD × exchange rate. Missing eligible quotes produce partial totals. Cu and Al contribute zero.</span><span>Assayed: <strong className={valuation.totalPercent>100 ? 'danger-text' : ''}>{number(valuation.totalPercent)}%</strong> · Unassayed: <strong>{number(Math.max(0,100-valuation.totalPercent))}%</strong></span></div></section>
-    <section className="input-panel"><div className="panel-heading"><div><span className="overline">STEP 04</span><h2>Black mass inputs</h2><p>Enter the total black mass weight and the buyer’s payable percentage (default 60%).</p></div><div className="round-icon"><Layers3 size={22}/></div></div>
-      <div className="inputs-grid"><label className="input-wrap"><span>Black mass weight</span><div className="input-group"><input type="number" min="0.001" step="any" value={tonnes} onChange={e=>setTonnes(e.target.value)} aria-label="Black mass weight in tonnes"/><span className="input-unit">TONNES</span></div><small>1 metric tonne = 1,000 kilograms</small></label>
-        <label className="input-wrap"><span>Benchmark payable percentage</span><div className="input-group"><input type="number" min="0" max="100" step="any" value={payable} onChange={e=>setPayable(e.target.value)} aria-label="Benchmark payable percentage"/><span className="input-unit">%</span></div><small>60% default; enter the negotiated payable, not the deduction</small></label>
-        <div className="input-aside"><Info size={20}/><span>Assay percentages above represent <strong>elemental metals in extracted black mass</strong>, not metals in whole batteries. Only Ni, Co, Mn and Li at 5% or above are payable. Cu and Al remain assay-only.</span></div>
+    <section className="input-panel"><div className="panel-heading"><div><span className="overline">STEP 04</span><h2>Battery inputs & extraction yields</h2><p>Calculate usable battery weight and recovered output weights before valuation.</p></div><div className="round-icon"><Layers3 size={22}/></div></div>
+      <div className="inputs-grid extraction-payable"><label className="input-wrap"><span>Benchmark payable percentage</span><div className="input-group"><input type="number" min="0" max="100" step="any" value={payable} onChange={e=>setPayable(e.target.value)} aria-label="Benchmark payable percentage"/><span className="input-unit">%</span></div><small>60% default; enter the negotiated payable, not the deduction</small></label></div>
+      <div className="inputs-grid extraction-inputs">
+        <label className="input-wrap"><span>Battery input (in tonnes)</span><div className="input-group"><input type="number" min="0" step="any" value={batteryInput} onChange={e=>setBatteryInput(e.target.value)}/><span className="input-unit">TONNES</span></div></label>
+        <label className="input-wrap"><span>Defective percentage of batteries</span><div className="input-group"><input type="number" min="0" max="100" step="any" value={defective} onChange={e=>setDefective(e.target.value)}/><span className="input-unit">%</span></div></label>
+        <label className="input-wrap"><span>Usable batteries weight (in tonnes)</span><div className="input-group"><input readOnly value={extraction.usable===null?'—':number(extraction.usable,6)}/><span className="input-unit">TONNES</span></div><small>Battery input × (1 − defective fraction)</small></label>
       </div>
+      <div className="table-wrap extraction-table"><table className="metal-table"><thead><tr><th>OUTPUT MATERIAL</th><th>EXTRACTION (%)</th><th>WEIGHT (TONNES)</th><th>WEIGHT (KG)</th></tr></thead><tbody>{OUTPUTS.map(id=><tr key={id}><td><strong>{{blackMass:'Black Mass',copper:'Copper',aluminium:'Aluminium',steel:'Steel'}[id]}</strong></td><td><input type="number" min="0" max="100" step="any" aria-label={`${id} extraction percentage`} value={yields[id]} onChange={e=>setYields(old=>({...old,[id]:e.target.value}))}/></td><td className="mono">{extraction.weights[id]===null?'—':number(extraction.weights[id]!,6)}</td><td className="mono">{extraction.weights[id]===null?'—':number(extraction.weights[id]!*1000,3)}</td></tr>)}</tbody></table></div>
+      {extraction.valid ? <p className="result-note">Total extraction: {number(extraction.total)}% · Unallocated usable material: {number(Math.max(0,100-extraction.total))}% ({number(extraction.usable!*Math.max(0,100-extraction.total)/100,6)} tonnes).</p> : <div className="validation-message" role="alert"><AlertCircle size={19}/>Enter a non-negative battery weight, defective and extraction percentages from 0–100%, and total extraction no greater than 100%.</div>}
+      <div className="input-aside"><Info size={20}/><span>Assay percentages above represent <strong>elemental metals in extracted black mass</strong>, not metals in whole batteries. Only Ni, Co, Mn and Li at 5% or above are payable. Cu and Al remain assay-only.</span></div>
     </section>
     {!valuation.valid && <div className="validation-message"><AlertCircle size={19}/>Enter a positive weight, composition totalling 0–100% (but not zero), and a payable percentage between 0–100%.</div>}
     {hasOld && <div className="validation-message"><AlertCircle size={19}/>Some imported quotations are older than 7 days. The calculator can compute historical values, but does not describe them as current prices.</div>}
@@ -254,7 +267,7 @@ function CalculatorPage() {
       {!hasMarket && <p className="result-note">Select a market above to see estimated prices.</p>}
       <div className="disclaimer"><Info size={18}/><p><strong>Important:</strong> These are estimates under the configured buyer payable and 5% cutoff, <em>not actual black-mass selling prices.</em> When a metal price is missing, that metal is excluded from the displayed partial total; it is <strong>not assigned a zero market value</strong>. LME and SMM quotations can refer to different products, delivery terms and valuation dates. Real buyers may discount for recoveries, moisture, Cu/Al impurities, treatment, transport and payable fractions. Only paste and publish quotation data you have the right to use.</p></div>
     </section>
-    <Byproducts markets={markets} smm={smm} lme={lme} fx={fxRate}/>
+    <Byproducts markets={markets} smm={smm} lme={lme} fx={fxRate} extractedWeights={recoveredWeights}/>
     <div className="source-footer"><span><ShieldCheck size={17}/> Only Frankfurter FX API requested · Metal pricing remains manual</span><span><FileJson size={15}/> SMM / LME manual comparison</span></div>
   </main>;
 }
