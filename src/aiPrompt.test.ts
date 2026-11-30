@@ -39,3 +39,11 @@ it('checks all LME categories and selects the highest verified comparable price'
  expect(buildMarketPricePrompt(['smm'])).not.toContain('HIGHEST numeric price');
  expect(buildMarketPricePrompt()).toContain('HIGHEST numeric price');
 });
+
+
+it('researches the India steel scrap contract and labels the front-month proxy accurately',()=>{
+ const p=buildMarketPricePrompt(['lme']);
+ for(const instruction of ['LME Steel Scrap CFR India (Platts)', 'code SI', 'https://www.lme.com/Metals/Ferrous/LME-Steel-CFR-India-Platts', 'https://www.lme.com/en/market-data/reports-and-data/lme-closing-prices', 'M1 (front-month)', 'price_type: "current"', 'Do not select M3', 'classify Platts as Fastmarkets', 'Do not return zero merely']) expect(p).toContain(instruction);
+ expect(buildMarketPricePrompt(['smm'])).not.toContain('LME STEEL EXCEPTION');
+ expect(buildMarketPricePrompt()).toContain('LME STEEL EXCEPTION');
+});

@@ -17,7 +17,7 @@ export const sampleJSON = (market: 'smm' | 'lme', today = new Date()): string =>
     { metal: 'Manganese', benchmark: 'Not an LME metal contract benchmark', price: null },
     { metal: 'Copper', benchmark: 'LME Copper Grade A metal', price: 10500 },
     { metal: 'Aluminium', benchmark: 'LME Aluminium metal', price: 2750 },
-    { metal: 'Steel', benchmark: 'LME Steel Scrap', price: null },
+    { metal: 'Steel', benchmark: 'LME Steel Scrap CFR India (Platts)', price: null },
   ];
   return JSON.stringify({
     source: isSmm ? 'FICTIONAL SMM SAMPLE - NOT LIVE' : 'FICTIONAL LME SAMPLE - NOT LIVE',

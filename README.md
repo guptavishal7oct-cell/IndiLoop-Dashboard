@@ -171,3 +171,7 @@ Step 06 uses the same heading spacing as Step 03 and remains driven by the share
 ### V3.9 input refinements
 
 Step 04 extraction percentages reuse the composition table’s dark percentage controls. New sessions without a saved defective percentage and the sample-data action default to 5%. Existing saved defective percentages are preserved. All calculation formulas and market selection behavior remain unchanged.
+
+
+### V3.10 India steel benchmark
+The LME prompt explicitly researches LME Steel Scrap CFR India (Platts), contract SI, including the official closing-price table and historical data. Its M1 closing is accepted as a front-month futures proxy under the existing `current` price type, with the exact basis in `benchmark`. It must not be confused with spot prices, Fastmarkets, or rolling three-month closing prices. Missing LME quotes still use zero / `nothing`. No valuation formulas or SMM rules changed.

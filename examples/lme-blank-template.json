@@ -54,7 +54,7 @@
     },
     {
       "metal": "Steel",
-      "benchmark": "LME Steel Scrap",
+      "benchmark": "LME Steel Scrap CFR India (Platts)",
       "price": 0,
       "price_type": "nothing",
       "date": null,
