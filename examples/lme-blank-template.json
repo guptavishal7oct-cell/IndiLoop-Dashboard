@@ -51,6 +51,14 @@
       "price_type": "nothing",
       "date": null,
       "source_url": null
+    },
+    {
+      "metal": "Steel",
+      "benchmark": "LME Steel Scrap",
+      "price": 0,
+      "price_type": "nothing",
+      "date": null,
+      "source_url": null
     }
   ]
 }

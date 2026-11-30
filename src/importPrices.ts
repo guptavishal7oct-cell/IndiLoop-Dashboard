@@ -19,18 +19,22 @@ export function ageInDays(date: string, today = new Date()): number {
   const end = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
   return Math.floor((end - start) / 86400000);
 }
-const normalizeMetal = (value: string): MetalId | null => {
+const normalizeMetal = (value: string): MetalId | 'steel' | null => {
   const clean = value.toLowerCase().replace(/[_-]/g,' ').trim();
-  const aliases: Record<string, MetalId> = {
-    li: 'lithium', lithium: 'lithium', 'lithium carbonate':'lithium', 'lithium hydroxide':'lithium',
+  const aliases: Record<string, MetalId | 'steel'> = {
+    steel: 'steel', li: 'lithium', lithium: 'lithium', 'lithium carbonate':'lithium', 'lithium hydroxide':'lithium',
     ni: 'nickel', nickel:'nickel', co:'cobalt', cobalt:'cobalt',
     mn:'manganese', manganese:'manganese', cu:'copper', copper:'copper',
     al:'aluminium', aluminum:'aluminium', aluminium:'aluminium',
   };
   return aliases[clean] || null;
 };
-function benchmarkFactor(metal: MetalId, benchmark: string): { factor: number; description: string } {
+function benchmarkFactor(metal: MetalId | 'steel', benchmark: string): { factor: number; description: string } {
   const b = benchmark.toLowerCase();
+  if (metal === 'steel') {
+    if (!/steel|ferrous scrap/i.test(benchmark)) throw new Error('Steel requires an explicit steel benchmark.');
+    return {factor:1, description:'Steel benchmark basis'};
+  }
   if (metal === 'lithium') {
     if (/carbonate|li₂co₃|li2co3/.test(b)) return { factor: LI_TO_CARBONATE, description: 'Li₂CO₃ equivalent' };
     if (/monohydrate|lioh[·.\s]?h2o|lioh[·.\s]?h₂o/.test(b)) return { factor: LI_TO_HYDROXIDE_MONOHYDRATE, description: 'LiOH·H₂O equivalent' };
@@ -79,7 +83,7 @@ export function parseMarketJSON(raw: string, market: Market, today = new Date(),
   if (!rows.length) throw new Error('The prices array is empty.');
   const prices: ImportedMarket['prices'] = {};
   const warnings: string[] = [];
-  const seen = new Set<MetalId>();
+  const seen = new Set<MetalId | 'steel'>();
   for (const row of rows) {
     const rawMetal = row.metal ?? row.name;
     if (typeof rawMetal !== 'string') throw new Error('Each price row needs a metal name.');
@@ -113,10 +117,10 @@ export function parseMarketJSON(raw: string, market: Market, today = new Date(),
     const age = ageInDays(quoteDate, today);
     if (age > 7) warnings.push(`${metal} quote (${quoteDate}) is ${age} days old.`);
   }
-  if (!METAL_IDS.some(m => prices[m])) {
+  if (![...METAL_IDS, 'steel' as const].some(m => prices[m])) {
     // Allow a correctly structured JSON with known metals but no prices yet.
     // It should render unavailable values, not prevent the other market from loading.
-    if (!seen.size) throw new Error('No supported metal names found. Supply at least one of the six supported metals.');
+    if (!seen.size) throw new Error('No supported metal names found. Supply at least one of the seven supported metals.');
     warnings.push('No available quotations in this market; totals will remain unavailable.');
   }
   return { market, label: MARKET_LABEL[market], date, prices, warnings, isExample };

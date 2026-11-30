@@ -28,7 +28,7 @@ export interface ImportedMarket {
   market: Market;
   label: string;
   date: string;
-  prices: Partial<Record<MetalId, Quote>>;
+  prices: Partial<Record<MetalId | 'steel', Quote>>;
   warnings: string[];
   isExample: boolean;
 }

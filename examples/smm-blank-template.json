@@ -33,6 +33,13 @@
       "metal": "Aluminium",
       "benchmark": "Aluminium ingot metal",
       "price": null
+    },
+    {
+      "metal": "Steel",
+      "benchmark": "Steel scrap",
+      "price": null,
+      "date": null,
+      "source_url": null
     }
   ]
 }

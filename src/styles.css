@@ -64,3 +64,10 @@ button, input, textarea{font:inherit}textarea:focus-visible{outline:2px solid #5
 .compare-table thead th.smm-head{background:#19372e!important;color:#7fe1c7!important;text-align:center}
 .compare-table thead th.lme-head{background:#1d3044!important;color:#9fc9ef!important;text-align:center}
 .import-toolbar button:disabled{opacity:.45;cursor:not-allowed}
+
+/* Recovered metals: independent, editable market prices. */
+.byproduct-panel { margin-top: 24px; }
+.byproduct-table { min-width: 780px; }
+.byproduct-table input { width: 112px; max-width: 100%; padding: 9px; border: 1px solid #8193a155; border-radius: 7px; background: transparent; color: inherit; font: inherit; }
+.byproduct-table td small { display: block; margin-top: 5px; font-size: 11px; }
+.byproduct-table .mini-action { margin-top: 5px; }
