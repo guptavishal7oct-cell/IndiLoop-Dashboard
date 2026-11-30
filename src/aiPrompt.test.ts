@@ -15,3 +15,16 @@ describe('research prompt',()=>{
    expect((p.match(/"unit": "metric_tonne"/g)||[]).length).toBe(2);
  });
 });
+
+describe('selected market research prompt',()=>{
+ it.each(['lme','smm'] as const)('requests only %s', market=>{
+   const p=buildMarketPricePrompt([market]);
+   expect(p).toContain('OUTPUT EXACTLY ONE');
+   expect(p).toContain(market==='lme'?'https://www.lme.com/':'https://www.metal.com/');
+   expect(p).not.toContain(market==='lme'?'https://www.metal.com/':'https://www.lme.com/');
+   expect((p.match(/"metal":"Lithium"/g)||[]).length).toBe(1);
+   expect(p).not.toContain(market==='lme'?'For SMM choose':'For LME prefer');
+ });
+ it('returns no prompt when neither market is selected',()=>expect(buildMarketPricePrompt([])).toBe(''));
+ it('returns both markets in stable order',()=>expect(buildMarketPricePrompt(['lme','smm'])).toBe(buildMarketPricePrompt(['smm','lme'])));
+});

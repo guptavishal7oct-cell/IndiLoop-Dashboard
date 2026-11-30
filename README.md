@@ -150,3 +150,7 @@ IndiLoop-Dashboard/
 ## About names, sourcing, and rights
 
 `metal.com` is **Shanghai Metals Market (SMM)**, a price-reporting agency, **not** a "Shanghai Metal Exchange". `lme.com` is the **London Metal Exchange**. Both may have terms around redistributing published prices. This code **does not scrape their sites or ship any of their real prices**; you alone provide the numbers. The copied prompt assists research but **does not guarantee access, accuracy, or republishing rights**. Use only authorized quotations for public redistribution. Ensure you have rights to use and display third-party quotations, particularly on a public website.
+
+### Market selection (V3.3)
+
+The calculator opens with LME selected. Select SMM independently to compare both markets, or deselect LME to view SMM alone. The research prompt, JSON inputs, market columns and valuation cards follow the selection. Deselecting a market preserves its imported data. With neither selected, market actions are disabled until a market is selected. The existing six-metal schema and valuation formulas are unchanged.
