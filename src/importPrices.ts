@@ -1,4 +1,4 @@
-import { METAL_IDS, type ImportedMarket, type Market, type MetalId, type Quote } from './domain';
+import { METAL_IDS, type ImportedMarket, type Market, type MetalId, type Quote, type LmePriceType } from './domain';
 
 // Molecular masses in g/mol, for transparent theoretical elemental-lithium conversion.
 export const LI_TO_CARBONATE = 73.89 / (2 * 6.94);
@@ -88,6 +88,15 @@ export function parseMarketJSON(raw: string, market: Market, today = new Date(),
     if (seen.has(metal)) throw new Error(`Duplicate quote for ${metal}. Supply only one benchmark per metal.`);
     seen.add(metal);
     const price = row.price ?? row.price_usd_per_tonne ?? null;
+    const priceType = market === 'lme' ? row.price_type : undefined;
+    if (priceType !== undefined && !['fastmarket', '3 month', 'current', 'nothing'].includes(String(priceType))) throw new Error(`${metal}: invalid price_type.`);
+    if (market === 'lme' && (price === 0 || priceType === 'nothing')) {
+      if (price !== 0 || priceType !== 'nothing') throw new Error(`${metal}: price 0 requires price_type "nothing", and vice versa.`);
+      warnings.push(`${metal}: no verified quote; zero fallback applied.`);
+      prices[metal] = {priceUsdPerTonne: 0, priceType: 'nothing', benchmark: 'No verified quotation', date, factor: 1, factorDescription: 'Unavailable — zero fallback'};
+      continue;
+    }
+    if (price === null && priceType !== undefined) throw new Error(`${metal}: unavailable LME prices must be 0 with price_type "nothing".`);
     if (price === null) { warnings.push(`No quote supplied for ${metal}.`); continue; }
     if (typeof price !== 'number' || !Number.isFinite(price) || price <= 0) {
       throw new Error(`${metal}: price must be a positive numeric USD-per-tonne value, or null if unavailable.`);
@@ -99,7 +108,7 @@ export function parseMarketJSON(raw: string, market: Market, today = new Date(),
     if (!validIsoDate(quoteDate) || ageInDays(quoteDate, today) < 0) throw new Error(`${metal}: invalid quotation date; use YYYY-MM-DD on or before today.`);
     if (row.source_url !== undefined && row.source_url !== null && typeof row.source_url !== 'string') throw new Error(`${metal}: source_url must be a string URL.`);
     const sourceUrl = typeof row.source_url === 'string' && /^https?:\/\//i.test(row.source_url) ? row.source_url : undefined;
-    const quote: Quote = { priceUsdPerTonne: price, benchmark: benchmark.trim(), date: quoteDate, factor, factorDescription: description, sourceUrl };
+    const quote: Quote = { priceUsdPerTonne: price, benchmark: benchmark.trim(), date: quoteDate, factor, factorDescription: description, sourceUrl, ...(priceType !== undefined ? {priceType: priceType as LmePriceType} : {}) };
     prices[metal] = quote;
     const age = ageInDays(quoteDate, today);
     if (age > 7) warnings.push(`${metal} quote (${quoteDate}) is ${age} days old.`);

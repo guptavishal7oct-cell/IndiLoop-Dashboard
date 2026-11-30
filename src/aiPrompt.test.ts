@@ -9,7 +9,7 @@ describe('research prompt',()=>{
    expect(p).toContain('date (YYYY-MM-DD)');
    expect(p).toContain('source_url');
    expect(p).toMatch(/previous/i);
-   expect(p).toContain('price: null');
+   expect(p).toContain('\"price\":null');
    expect((p.match(/"metal":"Lithium"/g)||[]).length).toBe(2);
    expect((p.match(/"metal":"Manganese"/g)||[]).length).toBe(2);
    expect((p.match(/"unit": "metric_tonne"/g)||[]).length).toBe(2);
@@ -27,4 +27,12 @@ describe('selected market research prompt',()=>{
  });
  it('returns no prompt when neither market is selected',()=>expect(buildMarketPricePrompt([])).toBe(''));
  it('returns both markets in stable order',()=>expect(buildMarketPricePrompt(['lme','smm'])).toBe(buildMarketPricePrompt(['smm','lme'])));
+});
+
+it('sets strict LME priority and isolates SMM schema',()=>{
+ const p=buildMarketPricePrompt(['lme']);
+ expect(p.indexOf('(1) verified Fastmarkets')).toBeLessThan(p.indexOf('(2) verified LME 3-month'));
+ expect(p.indexOf('(2) verified LME 3-month')).toBeLessThan(p.indexOf('(3) verified LME current'));
+ expect(p).toContain('"price":0,"price_type":"nothing"');
+ expect(buildMarketPricePrompt(['smm'])).not.toContain('price_type');
 });

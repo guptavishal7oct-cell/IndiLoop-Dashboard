@@ -79,3 +79,11 @@ it('applies inclusive cutoff and excludes copper and aluminium even with quotes'
  const zero = calculateComparison({tonnes:1,payablePercent:60,composition:{...EMPTY_COMPOSITION,nickel:4.99,copper:20},smm:null,lme:market});
  expect(zero.lme.totalUsd).toBe(0); expect(zero.lme.missing).toEqual([]);
 });
+
+it('uses explicit LME zero fallback without counting it as verified coverage',()=>{
+ const lme=parseMarketJSON(mk([{metal:'Nickel',price:0,price_type:'nothing'},{metal:'Lithium',price:0,price_type:'nothing'}]),'lme',today);
+ const r=compare(null,lme);
+ expect(r.lme.totalUsd).toBe(0);
+ expect(r.lme.included).toEqual([]);
+ expect(r.lme.missing).toEqual(['lithium','nickel']);
+});

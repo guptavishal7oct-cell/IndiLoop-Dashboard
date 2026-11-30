@@ -19,12 +19,12 @@ export const sampleJSON = (market: 'smm' | 'lme', today = new Date()): string =>
   ];
   return JSON.stringify({
     source: isSmm ? 'FICTIONAL SMM SAMPLE - NOT LIVE' : 'FICTIONAL LME SAMPLE - NOT LIVE',
-    price_date, currency: 'USD', unit: 'metric_tonne', prices,
+    price_date, currency: 'USD', unit: 'metric_tonne', prices: isSmm ? prices : prices.map(p => ({...p, price: p.price ?? 0, price_type: p.price === null ? 'nothing' : p.metal === 'Lithium' ? 'fastmarket' : '3 month'})),
   }, null, 2);
 };
 export const blankTemplate = (market: 'smm' | 'lme', today = new Date()): string => {
   const template = JSON.parse(sampleJSON(market, today));
   template.source = market === 'smm' ? 'Shanghai Metals Market (SMM)' : 'London Metal Exchange (LME)';
-  template.prices = template.prices.map((p: {price: number | null}) => ({...p, price: null}));
+  template.prices = template.prices.map((p: {price: number | null}) => ({...p, price: market === 'lme' ? 0 : null, ...(market === 'lme' ? {price_type: 'nothing', date: null, source_url: null} : {})}));
   return JSON.stringify(template, null, 2);
 };

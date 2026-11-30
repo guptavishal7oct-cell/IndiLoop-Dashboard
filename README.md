@@ -154,3 +154,7 @@ IndiLoop-Dashboard/
 ### Market selection (V3.3)
 
 The calculator opens with LME selected. Select SMM independently to compare both markets, or deselect LME to view SMM alone. The research prompt, JSON inputs, market columns and valuation cards follow the selection. Deselecting a market preserves its imported data. With neither selected, market actions are disabled until a market is selected. The existing six-metal schema and valuation formulas are unchanged.
+
+### LME price priority (V3.4)
+
+The copied research prompt selects each LME quote in strict order: LME-linked Fastmarkets, LME 3-month closing, LME current/cash, then zero. LME rows include `price_type` (`fastmarket`, `3 month`, `current`, `nothing`). Zero with `nothing` is an unavailable quote, not a real market price; it contributes zero and is flagged as missing in valuation coverage. Legacy positive/null imports without a price type are accepted for compatibility. SMM retains its existing null handling. The priority is performed by the research assistant; the dashboard validates and uses the selected quotation, not a live market feed.

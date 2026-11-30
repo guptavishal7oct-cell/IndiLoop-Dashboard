@@ -45,17 +45,17 @@ export function calculateComparison(args: {
   });
   function side(market: 'smm'|'lme'): ValuationSide {
     const hasInput = args[market] !== null;
-    const missing = rows.filter(r => r.eligible && (market === 'smm' ? r.smmPrice : r.lmePrice) === null).map(r => r.id);
+    const missing = rows.filter(r => r.eligible && ((market === 'smm' ? r.smmPrice : r.lmePrice) === null || (market === 'lme' && r.lmePrice === 0))).map(r => r.id);
     // Ignore unquoted metal rows when summing, without pretending that a missing quote is $0.
     const included = rows.filter(r => r.eligible &&
-      (market === 'smm' ? r.smmValue : r.lmeValue) !== null).map(r => r.id);
+      (market === 'smm' ? r.smmValue : r.lmeValue) !== null && !(market === 'lme' && r.lmePrice === 0)).map(r => r.id);
     const subtotalUsd = rows.reduce((sum, row) => sum + ((market === 'smm' ? row.smmValue : row.lmeValue) ?? 0), 0);
     const pricedCompositionPercent = rows.reduce((sum, row) =>
       sum + (included.includes(row.id) ? row.percent : 0), 0);
     // Show a partial total when at least one active metal has a price. If none do,
     // keep the valuation unavailable rather than displaying a misleading $0.
     const eligibleCount = rows.filter(r => r.eligible).length;
-    const canValue = valid && hasInput && (included.length > 0 || eligibleCount === 0);
+    const canValue = valid && hasInput && (included.length > 0 || eligibleCount === 0 || (market === 'lme' && rows.some(r => r.eligible && r.lmePrice === 0)));
     return { totalUsd: canValue ? subtotalUsd : null,
       perKgUsd: canValue ? subtotalUsd / totalKg : null,
       perTonneUsd: canValue ? subtotalUsd / tonnes : null,

@@ -52,3 +52,14 @@ describe('manual price import', () => {
     expect(()=>parseMarketJSON(wrap([{metal:'Graphite',benchmark:'Graphite',price:100}]),'smm',TODAY)).toThrow(/No supported/);
   });
 });
+
+ describe('LME source metadata', () => {
+  it.each(['fastmarket','3 month','current'])('preserves %s', price_type => {
+    const r = parseMarketJSON(wrap([{metal:'Nickel',benchmark:'Nickel metal',price:100,price_type}]),'lme',TODAY);
+    expect(r.prices.nickel?.priceType).toBe(price_type);
+  });
+  it('accepts explicit zero fallback and rejects contradictory source metadata', () => {
+    expect(parseMarketJSON(wrap([{metal:'Nickel',price:0,price_type:'nothing'}]),'lme',TODAY).prices.nickel?.priceUsdPerTonne).toBe(0);
+    expect(()=>parseMarketJSON(wrap([{metal:'Nickel',price:100,price_type:'nothing'}]),'lme',TODAY)).toThrow();
+  });
+ });
