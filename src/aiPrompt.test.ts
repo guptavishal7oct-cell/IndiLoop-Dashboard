@@ -23,16 +23,19 @@ describe('selected market research prompt',()=>{
    expect(p).toContain(market==='lme'?'https://www.lme.com/':'https://www.metal.com/');
    expect(p).not.toContain(market==='lme'?'https://www.metal.com/':'https://www.lme.com/');
    expect((p.match(/"metal":"Lithium"/g)||[]).length).toBe(1);
-   expect(p).not.toContain(market==='lme'?'For SMM choose':'For LME prefer');
+   expect(p).not.toContain(market==='lme'?'For SMM choose':'For LME research');
  });
  it('returns no prompt when neither market is selected',()=>expect(buildMarketPricePrompt([])).toBe(''));
  it('returns both markets in stable order',()=>expect(buildMarketPricePrompt(['lme','smm'])).toBe(buildMarketPricePrompt(['smm','lme'])));
 });
 
-it('sets strict LME priority and isolates SMM schema',()=>{
+it('checks all LME categories and selects the highest verified comparable price',()=>{
  const p=buildMarketPricePrompt(['lme']);
- expect(p.indexOf('(1) verified Fastmarkets')).toBeLessThan(p.indexOf('(2) verified LME 3-month'));
- expect(p.indexOf('(2) verified LME 3-month')).toBeLessThan(p.indexOf('(3) verified LME current'));
+ for (const instruction of ['ALL THREE', 'Do not stop', 'latest verified dated quotation', 'HIGHEST numeric price', 'regardless of category or quote date', "winning candidate's price, price_type, exact benchmark, actual quote date and original source_url", 'break ties', 'only like-for-like chemical products', 'only the winning row']) {
+   expect(p).toContain(instruction);
+ }
  expect(p).toContain('"price":0,"price_type":"nothing"');
  expect(buildMarketPricePrompt(['smm'])).not.toContain('price_type');
+ expect(buildMarketPricePrompt(['smm'])).not.toContain('HIGHEST numeric price');
+ expect(buildMarketPricePrompt()).toContain('HIGHEST numeric price');
 });

@@ -57,14 +57,14 @@ function Header() {
       <NavLink to="/" end className={({isActive}) => 'nav-link' + (isActive ? ' active' : '')} onClick={() => setOpen(false)}>Home</NavLink>
       <NavLink to="/calculator" className={({isActive}) => 'nav-link' + (isActive ? ' active' : '')} onClick={() => setOpen(false)}>Black Mass Price Calculator</NavLink>
     </nav>
-    <div className="topbar-end"><span className="beta"><span className="pulse-dot"/> V3.4 · PRICE PRIORITY</span><button type="button" className="mobile-menu" onClick={() => setOpen(x=>!x)} aria-label="Toggle navigation" aria-expanded={open}>{open ? <X size={22}/> : <Menu size={22}/>}</button></div>
+    <div className="topbar-end"><span className="beta"><span className="pulse-dot"/> V3.5 · HIGHEST PRICE</span><button type="button" className="mobile-menu" onClick={() => setOpen(x=>!x)} aria-label="Toggle navigation" aria-expanded={open}>{open ? <X size={22}/> : <Menu size={22}/>}</button></div>
   </div></header>;
 }
 function Footer() { return <footer className="footer"><div className="container footer-inner"><span>© {new Date().getFullYear()} IndiLoop · Market Intelligence</span><span>Illustrative benchmark arithmetic, not a binding black-mass sale quotation.</span></div></footer>; }
 function Home() {
   const navigate = useNavigate();
   return <main className="container home-main"><div className="eyebrow"><span className="eyebrow-line"/> THE FUTURE OF MATERIAL RECOVERY</div>
-    <section className="hero"><div className="hero-copy"><div className="tiny-chip"><span className="chip-dot"/> INDILOOP ANALYTICS · V3.4</div>
+    <section className="hero"><div className="hero-copy"><div className="tiny-chip"><span className="chip-dot"/> INDILOOP ANALYTICS · V3.5</div>
       <h1>Intelligence for a <em>circular</em> future.</h1>
       <p>Understand the value locked inside battery black mass. Compare Shanghai and London commodity benchmarks using prices you manually supply — with transparent, chemistry-aware calculations.</p>
       <div className="hero-actions"><button type="button" className="button primary" onClick={() => navigate('/calculator')}>Open Price Calculator <ArrowUpRight size={18}/></button><span className="button ghost static-pill"><FileJson size={16}/> Manual prices · Free FX API</span></div>
@@ -224,7 +224,7 @@ function CalculatorPage() {
     <section className="json-section"><div className="panel-heading json-section-heading"><div><span className="overline">STEP 02</span><h2>Import market quotations</h2><p>Use the provided JSON format, with prices in USD per metric tonne and an ISO quotation date.</p></div><div className="import-toolbar"><button type="button" className="button primary" disabled={!hasMarket} onClick={() => void copyResearchPrompt()}><Copy size={16}/> Copy AI price-research prompt</button><button type="button" className="button outlined" disabled={!hasMarket} onClick={loadExample}><Code2 size={15}/> Load fictional examples</button></div></div>
       {copyStatus && <p className="copy-notice" role="status"><CheckCircle2 size={16}/>{copyStatus}</p>}
       {showPrompt && <div className="copy-fallback"><label htmlFor="ai-prompt">Research prompt (click inside and press Ctrl+A, Ctrl+C)</label><textarea id="ai-prompt" readOnly value={prompt} onFocus={e=>e.target.select()}/><button type="button" className="mini-action" onClick={()=>setShowPrompt(false)}>Close prompt</button></div>}
-      <p className="research-hint">Requests the latest available <strong>verified</strong> quote per metal from each source, or the last published quote if today's is unavailable. {showLme && <> LME priority: Fastmarkets → 3-month closing → current → zero.</>} {showSmm && <>Missing SMM prices stay <code>null</code>.</>} Each metal can have its own quote date and source URL.</p>
+      <p className="research-hint">Requests the latest available <strong>verified</strong> quote per metal from each source, or the last published quote if today's is unavailable. {showLme && <> LME: checks Fastmarkets, 3-month closing and current prices; selects the highest verified comparable quote, or zero if none is available.</>} {showSmm && <>Missing SMM prices stay <code>null</code>.</>} Each metal can have its own quote date and source URL.</p>
       <div className={`json-grid ${markets.length < 2 ? 'single-market' : ''}`}>{showSmm && <JsonCard market="smm" raw={rawSmm} imported={smm} error={errorSmm} onChange={v=>editJSON('smm',v)} onApply={()=>apply('smm')} onTemplate={()=>setTemplate('smm')} onClear={()=>clearMarket('smm')}/>}{showLme && <JsonCard market="lme" raw={rawLme} imported={lme} error={errorLme} onChange={v=>editJSON('lme',v)} onApply={()=>apply('lme')} onTemplate={()=>setTemplate('lme')} onClear={()=>clearMarket('lme')}/>}</div>
       <div className="json-hint"><CircleHelp size={17}/><span>Shanghai = <strong>Shanghai Metals Market (SMM)</strong>, a price-reporting provider, not a metals exchange. London = <strong>LME</strong>. Some benchmarks differ (e.g. lithium carbonate vs lithium hydroxide) and LME may have no manganese quotation. Missing values must be <code>null</code>, not zero.</span></div>
     </section>
