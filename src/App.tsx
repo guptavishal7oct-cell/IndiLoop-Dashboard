@@ -1,4 +1,4 @@
-import { calculateExtraction, DEFAULT_YIELDS, OUTPUTS } from './extraction';
+import { calculateExtraction, DEFAULT_DEFECTIVE, DEFAULT_YIELDS, OUTPUTS } from './extraction';
 import { Byproducts } from './Byproducts';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { NavLink, Route, Routes, useNavigate } from 'react-router-dom';
@@ -59,14 +59,14 @@ function Header() {
       <NavLink to="/" end className={({isActive}) => 'nav-link' + (isActive ? ' active' : '')} onClick={() => setOpen(false)}>Home</NavLink>
       <NavLink to="/calculator" className={({isActive}) => 'nav-link' + (isActive ? ' active' : '')} onClick={() => setOpen(false)}>Black Mass Price Calculator</NavLink>
     </nav>
-    <div className="topbar-end"><span className="beta"><span className="pulse-dot"/> V3.8 · TOTAL SALE VALUE</span><button type="button" className="mobile-menu" onClick={() => setOpen(x=>!x)} aria-label="Toggle navigation" aria-expanded={open}>{open ? <X size={22}/> : <Menu size={22}/>}</button></div>
+    <div className="topbar-end"><span className="beta"><span className="pulse-dot"/> V3.9 · INPUT REFINEMENTS</span><button type="button" className="mobile-menu" onClick={() => setOpen(x=>!x)} aria-label="Toggle navigation" aria-expanded={open}>{open ? <X size={22}/> : <Menu size={22}/>}</button></div>
   </div></header>;
 }
 function Footer() { return <footer className="footer"><div className="container footer-inner"><span>© {new Date().getFullYear()} IndiLoop · Market Intelligence</span><span>Illustrative benchmark arithmetic, not a binding black-mass sale quotation.</span></div></footer>; }
 function Home() {
   const navigate = useNavigate();
   return <main className="container home-main"><div className="eyebrow"><span className="eyebrow-line"/> THE FUTURE OF MATERIAL RECOVERY</div>
-    <section className="hero"><div className="hero-copy"><div className="tiny-chip"><span className="chip-dot"/> INDILOOP ANALYTICS · V3.8</div>
+    <section className="hero"><div className="hero-copy"><div className="tiny-chip"><span className="chip-dot"/> INDILOOP ANALYTICS · V3.9</div>
       <h1>Intelligence for a <em>circular</em> future.</h1>
       <p>Understand the value locked inside battery black mass. Compare Shanghai and London commodity benchmarks using prices you manually supply — with transparent, chemistry-aware calculations.</p>
       <div className="hero-actions"><button type="button" className="button primary" onClick={() => navigate('/calculator')}>Open Price Calculator <ArrowUpRight size={18}/></button><span className="button ghost static-pill"><FileJson size={16}/> Manual prices · Free FX API</span></div>
@@ -119,7 +119,7 @@ function CalculatorPage() {
     setShowPrompt(false);
   }
   const [batteryInput, setBatteryInput] = useState(() => getSaved('indiloop.batteryInput.v37','1'));
-  const [defective, setDefective] = useState(() => getSaved('indiloop.defective.v37','0'));
+  const [defective, setDefective] = useState(() => getSaved('indiloop.defective.v37',DEFAULT_DEFECTIVE));
   const [yields, setYields] = useState(() => Object.fromEntries(OUTPUTS.map(id=>[id,getSaved(`indiloop.yield.${id}.v37`,DEFAULT_YIELDS[id])])) as typeof DEFAULT_YIELDS);
   const extraction = calculateExtraction(batteryInput,defective,yields);
   const tonnes = extraction.weights.blackMass === null ? '' : String(extraction.weights.blackMass);
@@ -211,7 +211,7 @@ function CalculatorPage() {
     const smmJson = sampleJSON('smm'); const lmeJson = sampleJSON('lme');
     if (showSmm) { setRawSmm(smmJson); setSmm(parseMarketJSON(smmJson,'smm',new Date(),true)); setErrorSmm(''); }
     if (showLme) { setRawLme(lmeJson); setLme(parseMarketJSON(lmeJson,'lme',new Date(),true)); setErrorLme(''); }
-    setComposition({...SAMPLE_COMPOSITION});setBatteryInput('2');setDefective('0');setYields({...DEFAULT_YIELDS});setPayable('60');
+    setComposition({...SAMPLE_COMPOSITION});setBatteryInput('2');setDefective(DEFAULT_DEFECTIVE);setYields({...DEFAULT_YIELDS});setPayable('60');
     try {for (const market of markets) localStorage.setItem(`indiloop.${market}.example.v3`,'true');} catch {/* ignore */}
   }
   function clearMarket(market: Market) { editJSON(market, ''); }
@@ -254,7 +254,7 @@ function CalculatorPage() {
         <label className="input-wrap"><span>Defective percentage of batteries</span><div className="input-group"><input type="number" min="0" max="100" step="any" value={defective} onChange={e=>setDefective(e.target.value)}/><span className="input-unit">%</span></div></label>
         <label className="input-wrap"><span>Usable batteries weight (in tonnes)</span><div className="input-group"><input readOnly value={extraction.usable===null?'—':number(extraction.usable,6)}/><span className="input-unit">TONNES</span></div><small>Battery input × (1 − defective fraction)</small></label>
       </div>
-      <div className="table-wrap extraction-table"><table className="metal-table"><thead><tr><th>OUTPUT MATERIAL</th><th>EXTRACTION (%)</th><th>WEIGHT (TONNES)</th><th>WEIGHT (KG)</th></tr></thead><tbody>{OUTPUTS.map(id=><tr key={id}><td><strong>{{blackMass:'Black Mass',copper:'Copper',aluminium:'Aluminium',steel:'Steel'}[id]}</strong></td><td><input type="number" min="0" max="100" step="any" aria-label={`${id} extraction percentage`} value={yields[id]} onChange={e=>setYields(old=>({...old,[id]:e.target.value}))}/></td><td className="mono">{extraction.weights[id]===null?'—':number(extraction.weights[id]!,6)}</td><td className="mono">{extraction.weights[id]===null?'—':number(extraction.weights[id]!*1000,3)}</td></tr>)}</tbody></table></div>
+      <div className="table-wrap extraction-table"><table className="metal-table"><thead><tr><th>OUTPUT MATERIAL</th><th>EXTRACTION (%)</th><th>WEIGHT (TONNES)</th><th>WEIGHT (KG)</th></tr></thead><tbody>{OUTPUTS.map(id=><tr key={id}><td><strong>{{blackMass:'Black Mass',copper:'Copper',aluminium:'Aluminium',steel:'Steel'}[id]}</strong></td><td><div className="percent-cell"><input type="number" min="0" max="100" step="any" aria-label={`${id} extraction percentage`} value={yields[id]} onChange={e=>setYields(old=>({...old,[id]:e.target.value}))}/><span>%</span></div></td><td className="mono">{extraction.weights[id]===null?'—':number(extraction.weights[id]!,6)}</td><td className="mono">{extraction.weights[id]===null?'—':number(extraction.weights[id]!*1000,3)}</td></tr>)}</tbody></table></div>
       {extraction.valid ? <p className="result-note">Total extraction: {number(extraction.total)}% · Unallocated usable material: {number(Math.max(0,100-extraction.total))}% ({number(extraction.usable!*Math.max(0,100-extraction.total)/100,6)} tonnes).</p> : <div className="validation-message" role="alert"><AlertCircle size={19}/>Enter a non-negative battery weight, defective and extraction percentages from 0–100%, and total extraction no greater than 100%.</div>}
       <div className="input-aside"><Info size={20}/><span>Assay percentages above represent <strong>elemental metals in extracted black mass</strong>, not metals in whole batteries. Only Ni, Co, Mn and Li at 5% or above are payable. Cu and Al remain assay-only.</span></div>
     </section>

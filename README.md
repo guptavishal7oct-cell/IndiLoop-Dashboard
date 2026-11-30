@@ -167,3 +167,7 @@ Step 04 derives usable battery tonnes from input tonnes and defective percentage
 
 ### V3.8 total sale amount
 Step 06 uses the same heading spacing as Step 03 and remains driven by the shared market selection. Step 07 shows separate INR totals for selected markets, using the exact Step 05 and Step 06 calculations, including manual recovered-metal overrides. Missing black mass valuation prevents a combined total; partial quotations or recovered-metal inputs are marked as partial. Markets are never summed together.
+
+### V3.9 input refinements
+
+Step 04 extraction percentages reuse the composition table’s dark percentage controls. New sessions without a saved defective percentage and the sample-data action default to 5%. Existing saved defective percentages are preserved. All calculation formulas and market selection behavior remain unchanged.

@@ -1,5 +1,6 @@
 export const OUTPUTS = ['blackMass','copper','aluminium','steel'] as const;
 export type Output = typeof OUTPUTS[number];
+export const DEFAULT_DEFECTIVE = '5';
 export const DEFAULT_YIELDS: Record<Output,string> = {blackMass:'50',copper:'8',aluminium:'5',steel:'17'};
 export function calculateExtraction(input:string, defective:string, yields:Record<Output,string>) {
   const validNumber = (s:string,min:number,max:number) => s.trim()!=='' && Number.isFinite(Number(s)) && Number(s)>=min && Number(s)<=max;

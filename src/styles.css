@@ -78,7 +78,6 @@ button, input, textarea{font:inherit}textarea:focus-visible{outline:2px solid #5
 .extraction-inputs input[readonly]{color:#a8d6c6;cursor:default}
 .extraction-table{margin:20px 0;border:1px solid #30444b;border-radius:10px}
 .extraction-table .metal-table{min-width:540px}
-.extraction-table input{max-width:120px}
 .result-usd-secondary{font:700 17px Manrope,sans-serif;color:#a4bfc4;overflow-wrap:anywhere}
 .result-usd-secondary small{font:500 11px 'DM Sans',sans-serif}
 .market-results .result-card>strong.result-inr-primary{font-size:clamp(20px,2.4vw,32px);overflow-wrap:anywhere}
