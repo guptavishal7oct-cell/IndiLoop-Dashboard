@@ -83,3 +83,17 @@ button, input, textarea{font:inherit}textarea:focus-visible{outline:2px solid #5
 .result-usd-secondary small{font:500 11px 'DM Sans',sans-serif}
 .market-results .result-card>strong.result-inr-primary{font-size:clamp(20px,2.4vw,32px);overflow-wrap:anywhere}
 @media(max-width:700px){.extraction-inputs{grid-template-columns:1fr}.market-results .result-card>strong.result-inr-primary{font-size:30px}}
+
+/* V3.8: Step 06 shares Step 03 heading padding; combined sale follows Step 06. */
+.sale-summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.sale-summary-grid.single-market{grid-template-columns:minmax(0,1fr)}
+.sale-summary-card{min-width:0;padding:26px 30px;border:1px solid #38685e;border-radius:13px;background:#142c2b}
+.sale-summary-card.lme{border-color:#48789d;background:#19334a}
+.sale-summary-card.lme .overline{color:#91c5ff}
+.sale-summary-card dl{margin:18px 0;padding-bottom:16px;border-bottom:1px solid #8193a155}
+.sale-summary-card dl div{display:flex;justify-content:space-between;gap:12px;margin:10px 0;flex-wrap:wrap}
+.sale-summary-card dt{color:#a9bdc5;font-size:13px}.sale-summary-card dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+.sale-total-label{display:block;color:#a9bdc5;font-size:11px;font-weight:800;letter-spacing:1px}
+.sale-total{display:block;font:800 clamp(26px,4vw,42px) Manrope,sans-serif;color:#a6f8d5;margin-top:8px;overflow-wrap:anywhere}
+.sale-summary-card.lme .sale-total{color:#b7dbff}
+@media(max-width:700px){.sale-summary-grid{grid-template-columns:1fr}.sale-summary-card{padding:23px 18px}}

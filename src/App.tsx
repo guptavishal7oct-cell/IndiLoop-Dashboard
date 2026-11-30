@@ -59,14 +59,14 @@ function Header() {
       <NavLink to="/" end className={({isActive}) => 'nav-link' + (isActive ? ' active' : '')} onClick={() => setOpen(false)}>Home</NavLink>
       <NavLink to="/calculator" className={({isActive}) => 'nav-link' + (isActive ? ' active' : '')} onClick={() => setOpen(false)}>Black Mass Price Calculator</NavLink>
     </nav>
-    <div className="topbar-end"><span className="beta"><span className="pulse-dot"/> V3.7 · BATTERY EXTRACTION</span><button type="button" className="mobile-menu" onClick={() => setOpen(x=>!x)} aria-label="Toggle navigation" aria-expanded={open}>{open ? <X size={22}/> : <Menu size={22}/>}</button></div>
+    <div className="topbar-end"><span className="beta"><span className="pulse-dot"/> V3.8 · TOTAL SALE VALUE</span><button type="button" className="mobile-menu" onClick={() => setOpen(x=>!x)} aria-label="Toggle navigation" aria-expanded={open}>{open ? <X size={22}/> : <Menu size={22}/>}</button></div>
   </div></header>;
 }
 function Footer() { return <footer className="footer"><div className="container footer-inner"><span>© {new Date().getFullYear()} IndiLoop · Market Intelligence</span><span>Illustrative benchmark arithmetic, not a binding black-mass sale quotation.</span></div></footer>; }
 function Home() {
   const navigate = useNavigate();
   return <main className="container home-main"><div className="eyebrow"><span className="eyebrow-line"/> THE FUTURE OF MATERIAL RECOVERY</div>
-    <section className="hero"><div className="hero-copy"><div className="tiny-chip"><span className="chip-dot"/> INDILOOP ANALYTICS · V3.7</div>
+    <section className="hero"><div className="hero-copy"><div className="tiny-chip"><span className="chip-dot"/> INDILOOP ANALYTICS · V3.8</div>
       <h1>Intelligence for a <em>circular</em> future.</h1>
       <p>Understand the value locked inside battery black mass. Compare Shanghai and London commodity benchmarks using prices you manually supply — with transparent, chemistry-aware calculations.</p>
       <div className="hero-actions"><button type="button" className="button primary" onClick={() => navigate('/calculator')}>Open Price Calculator <ArrowUpRight size={18}/></button><span className="button ghost static-pill"><FileJson size={16}/> Manual prices · Free FX API</span></div>
@@ -267,7 +267,7 @@ function CalculatorPage() {
       {!hasMarket && <p className="result-note">Select a market above to see estimated prices.</p>}
       <div className="disclaimer"><Info size={18}/><p><strong>Important:</strong> These are estimates under the configured buyer payable and 5% cutoff, <em>not actual black-mass selling prices.</em> When a metal price is missing, that metal is excluded from the displayed partial total; it is <strong>not assigned a zero market value</strong>. LME and SMM quotations can refer to different products, delivery terms and valuation dates. Real buyers may discount for recoveries, moisture, Cu/Al impurities, treatment, transport and payable fractions. Only paste and publish quotation data you have the right to use.</p></div>
     </section>
-    <Byproducts markets={markets} smm={smm} lme={lme} fx={fxRate} extractedWeights={recoveredWeights}/>
+    <Byproducts markets={markets} smm={smm} lme={lme} fx={fxRate} extractedWeights={recoveredWeights} valuation={valuation}/>
     <div className="source-footer"><span><ShieldCheck size={17}/> Only Frankfurter FX API requested · Metal pricing remains manual</span><span><FileJson size={15}/> SMM / LME manual comparison</span></div>
   </main>;
 }

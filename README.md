@@ -164,3 +164,6 @@ Black mass inputs now follow the composition table. Step 06 independently values
 
 ### V3.7 battery extraction
 Step 04 derives usable battery tonnes from input tonnes and defective percentage (default 0%). Default extraction yields are 50% black mass, 8% copper, 5% aluminium and 17% steel. Yields must total at most 100%. Step 05 uses extracted black mass tonnes; Step 06 uses recovered metal kilograms with per-metal manual overrides and a reset to linked weight. INR is the primary result currency. New battery inputs persist separately from the old black mass weight, which is not reinterpreted as battery input. Default battery input is one tonne.
+
+### V3.8 total sale amount
+Step 06 uses the same heading spacing as Step 03 and remains driven by the shared market selection. Step 07 shows separate INR totals for selected markets, using the exact Step 05 and Step 06 calculations, including manual recovered-metal overrides. Missing black mass valuation prevents a combined total; partial quotations or recovered-metal inputs are marked as partial. Markets are never summed together.
